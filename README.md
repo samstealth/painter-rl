@@ -16,7 +16,16 @@ The original judge grades a fox after reading "a red fox in fresh snow", so it f
 
 Advantages are divided by the spread of their group, so simply making the animal reward bigger would change nothing. The boost is applied after that division.
 
-**Results: [RESULTS.md](RESULTS.md)**
+## Results
+
+The 27B painter on animals it never practised. Rows: before training, step 14, step 28. All pictures and tables are in [RESULTS.md](RESULTS.md).
+
+![27B animals](results/27b-animals-1.jpg)
+![27B animals](results/27b-animals-2.jpg)
+
+- A judge that was never used in training prefers the trained paintings 68% of the time (range 58 to 76%). Animals gained craft and beauty, not better anatomy.
+- With a small 9B painter, weighting the subject at .70 gave the most recognisable animals: 53%, against 6% with the original reward.
+- We found no clear sign that the painter looks at its own canvas between sittings.
 
 ## The experiments
 
