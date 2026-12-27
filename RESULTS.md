@@ -80,6 +80,10 @@ Columns: giraffe, zebra, frog, squirrel, camel, flamingo, lion, rabbit.
 
 `mixed` won only 30% (15 to 45) against `subject`. The two recipes with the anatomy reward ended below `subject` and `grade` on animals.
 
+The same 16 unseen animals from every variant, one painting each:
+
+![Sixteen animals painted by the untrained 9B painter and by each reward variant](pictures/9b-rewards.jpg)
+
 ## The 27B painter (`subject` recipe, 28 steps, animal practice and guide)
 
 | | Before | After |
@@ -92,6 +96,14 @@ Columns: giraffe, zebra, frog, squirrel, camel, flamingo, lion, rabbit.
 
 Animals got better craft and beauty, not better anatomy. The anatomy reward was not tried on the 27B painter. The 27B run has no control run beside it, so it cannot separate the effect of the reward from that of the extra animal practice.
 
+Animals before, halfway through and after training:
+
+![Sixteen animals by the 27B painter before, halfway through and after training](pictures/27b-animals.jpg)
+
+Other scenes:
+
+![Sixteen other scenes by the 27B painter before, halfway through and after training](pictures/27b-others.jpg)
+
 ## Was it looking? (trained 27B painter)
 
 | Its own canvas against | Wins |
@@ -100,6 +112,10 @@ Animals got better craft and beauty, not better anatomy. The anatomy reward was 
 | no canvas | 48% (32 to 62) |
 
 No clear sign that it uses the picture. With 40 scenes a small effect could be hidden.
+
+Finished paintings when the painter was shown its own canvas between sittings, somebody else's, or none:
+
+![Sixteen scenes painted with the painter's own canvas, somebody else's canvas and no canvas](pictures/canvas-swap.jpg)
 
 ## Does the anatomy score work?
 
