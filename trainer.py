@@ -1,5 +1,13 @@
 """The trainer: a LoRA on the language half of the painter. One update per batch of attempts (GRPO)."""
-import io, os, torch
+import io, os, torch, torch.utils.checkpoint
+
+
+def pick(head, h, want, temp, size=512):
+    """Log-probability of each written token. The vocabulary has about 250,000 words, so a long painting would need many GB at once: do 512 tokens at a time."""
+    def part(h, want):
+        with torch.autocast(h.device.type, dtype=torch.bfloat16): z = head(h)
+        return torch.log_softmax(z.float() / temp, -1).gather(1, want[:, None])[:, 0]
+    return torch.cat([torch.utils.checkpoint.checkpoint(part, a, b, use_reentrant=False) for a, b in zip(h.split(size), want.split(size))])
 
 
 class Trainer:
@@ -31,8 +39,8 @@ class Trainer:
         ids, mask, old, vis = self._expand(e); ids = torch.tensor([ids], device=self.dev); at = torch.tensor(mask, device=self.dev).nonzero()[:, 0]; old = torch.tensor(old, device=self.dev)[at]
         if vis: vis["mm_token_type_ids"] = (ids == self.pad).long()
         core = self.m.get_base_model()
-        with torch.autocast("cuda", dtype=torch.bfloat16): h = core.model(input_ids=ids, attention_mask=torch.ones_like(ids), use_cache=False, **vis).last_hidden_state[0, at - 1]; z = core.lm_head(h)
-        return torch.log_softmax(z.float() / e.get("temp", 1.0), -1).gather(1, ids[0, at][:, None])[:, 0], old
+        with torch.autocast("cuda", dtype=torch.bfloat16): h = core.model(input_ids=ids, attention_mask=torch.ones_like(ids), use_cache=False, **vis).last_hidden_state[0, at - 1]
+        return pick(core.lm_head, h, ids[0, at], e.get("temp", 1.0)), old
 
     def step(self, eps, adv):
         """Raise the tokens of the better attempts, lower those of the worse ones.

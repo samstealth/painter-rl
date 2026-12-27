@@ -149,7 +149,7 @@ def train_small(tag, model=SMALL, judge_model="Qwen/Qwen3.6-35B-A3B-FP8", guide=
     from judge import Judge
     from trainer import Trainer
     import study
-    t = time.time(); P = Painter(model, util=0.25, guide=guide); J = Judge(judge_model, util=0.37, slots=96); T = Trainer(model, lr=kw.pop("lr", 1e-4), device="cuda:0"); vol.commit(); print("ready after", round(time.time() - t), "s; LoRA on", T.targets, "layers", flush=True)
+    t = time.time(); P = Painter(model, util=0.21, guide=guide); J = Judge(judge_model, util=0.34, slots=96); T = Trainer(model, lr=kw.pop("lr", 1e-4), device="cuda:0"); vol.commit(); print("ready after", round(time.time() - t), "s; LoRA on", T.targets, "layers", flush=True)
     study.run(P, J, T, _paint, f"/vol/runs/{tag}", commit=vol.commit, **kw)
 
 # Every recipe practises the same scenes in the same order (5 of 8 groups are animals) with the same guide. Only the reward differs.
