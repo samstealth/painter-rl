@@ -16,6 +16,8 @@ The original judge grades a fox after reading "a red fox in fresh snow", so it f
 
 Advantages are divided by the spread of their group, so simply making the animal reward bigger would change nothing. The boost is applied after that division.
 
+**Results: [RESULTS.md](RESULTS.md)**
+
 ## The experiments
 
 | Recipe | Reward |
