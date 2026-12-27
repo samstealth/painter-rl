@@ -159,7 +159,8 @@ RECIPES = dict(
     duel=dict(use="only_duel"),
     grade=dict(use="solo"),
     subject=dict(w=(0.70, 0.15, 0.15)),
-    beauty=dict(w=(0.15, 0.25, 0.60)))
+    beauty=dict(w=(0.15, 0.25, 0.60)),
+    mixed=dict(w=(0.60, 0.25, 0.15), anatomy=0.5, boost=1.5))       # the two ideas that helped animals, with craft kept at .25
 
 @app.local_entrypoint()
 def smoke(size: str = "small", steps: int = 2, recipe: str = "animals"):

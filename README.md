@@ -25,7 +25,8 @@ Advantages are divided by the spread of their group, so simply making the animal
 | `duel` | only the duel |
 | `grade` | only the grade |
 | `subject` | weights .70 / .15 / .15 |
-| `beauty` | weights .15 / .25 / .60 |
+| `beauty` | weights .15 / .25 / .60 (not run) |
+| `mixed` | weights .60 / .25 / .15, plus anatomy and the boost |
 
 All recipes practise the same scenes in the same order. They use a 9B painter on one H200, because the 27B painter would cost far more for each. The canvas swap needs no training: the same trained painter takes the exam with its own canvas, somebody else's, and none.
 
