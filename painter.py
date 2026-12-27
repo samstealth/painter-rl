@@ -4,6 +4,7 @@ A whole painting session is ONE token sequence. We keep the exact token ids the 
 that is 1 only on tokens the model wrote. Images appear as a single <|image_pad|> id that both vLLM and the trainer expand the same way.
 """
 import base64, io, re, time
+import animals as A
 import prompts as P
 
 
@@ -12,8 +13,9 @@ def fence(t):
 
 
 class Painter:
-    def __init__(self, model, lora_rank=32, util=0.42, max_len=12288):
+    def __init__(self, model, lora_rank=32, util=0.42, max_len=12288, guide=True):
         from vllm import LLM
+        self.guide = guide
         kw = dict(enable_lora=True, max_lora_rank=lora_rank, max_loras=1) if lora_rank else {}
         self.llm = LLM(model, max_model_len=max_len, gpu_memory_utilization=util, limit_mm_per_prompt={"image": 2}, max_num_seqs=128, logprobs_mode="processed_logprobs", **kw)
         self.tok = self.llm.get_tokenizer(); self.lora = None; self.version = 0
@@ -25,7 +27,7 @@ class Painter:
         self.version += 1; self.lora = LoRARequest(f"v{self.version}", self.version, path)
 
     def start(self, subject):
-        return self.tok.apply_chat_template([dict(role="system", content=P.SYSTEM), dict(role="user", content=P.FIRST.format(subject=subject))], tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=False)
+        return self.tok.apply_chat_template([dict(role="system", content=P.SYSTEM), dict(role="user", content=P.FIRST.format(subject=subject) + (P.ANIMAL if self.guide and A.find(subject) else ""))], tokenize=True, add_generation_prompt=True, enable_thinking=False, return_dict=False)
 
     def play(self, tasks, paint, temperature=0.85, top_p=1.0, max_tokens=1600, seed=0):
         """tasks: [(subject, mode)] with mode see | blind | swap (sees somebody else's canvas). paint: jobs -> results, order kept."""

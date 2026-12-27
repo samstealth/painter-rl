@@ -1,3 +1,48 @@
+# Painter RL: better animals, and which reward works
+
+A fork of the [painter experiment](https://github.com/RajatDandekar/RL-in-Production-Cohort/tree/main/painter-experiment) by Rajat Dandekar and Vizuara. The first commit is their code, unchanged. Their README follows below.
+
+## Why the animals went wrong
+
+The original judge grades a fox after reading "a red fox in fresh snow", so it finds one. It gave a higher grade to the second fox below, whose ears float in the air. There were also only 12 animals among 86 practice subjects.
+
+| Change | Where |
+|---|---|
+| 36 practice animals and 16 unseen exam animals, each with a list of its features | `animals.py` |
+| A drawing guide for animals: one connected body, no loose parts | `prompts.py` |
+| An **anatomy score**: one yes/no question for each feature, plus "which animal is this?" asked without saying what was requested | `judge.py` |
+| Half of an animal's reward is anatomy, and animal advantages count 1.5 times | `study.py` |
+| 5 of the 8 scenes in every step are animals | `study.py` |
+
+Advantages are divided by the spread of their group, so simply making the animal reward bigger would change nothing. The boost is applied after that division.
+
+## The experiments
+
+| Recipe | Reward |
+|---|---|
+| `original` | half grade, half duel; subject .45, craft .25, beauty .30 |
+| `animals` | original, plus anatomy and the boost |
+| `duel` | only the duel |
+| `grade` | only the grade |
+| `subject` | weights .70 / .15 / .15 |
+| `beauty` | weights .15 / .25 / .60 |
+
+All recipes practise the same scenes in the same order. They use a 9B painter on one H200, because the 27B painter would cost far more for each. The canvas swap needs no training: the same trained painter takes the exam with its own canvas, somebody else's, and none.
+
+```bash
+modal run modal_app.py::acheck                                     # does the anatomy score notice a broken fox?
+modal run modal_app.py::smoke                                      # rehearsal, 9B
+modal run --detach modal_app.py::arms --steps 16 --minutes 45      # five rewards, 9B
+modal run modal_app.py::smoke --size big                           # rehearsal, 27B
+modal run --detach modal_app.py::go --tag animals-27b --recipe animals --animal-groups 5 --guide --steps 20 --exam-every 10 --minutes 130
+modal run modal_app.py::swap --tag animals-27b                     # was it looking?
+modal run modal_app.py::logs                                       # copy the logs here
+```
+
+`--minutes` is the real spending limit of a run. It keeps counting when a machine restarts.
+
+---
+
 # Teach a language model to paint, with GRPO
 
 A 27B model writes short Python programs that move a brush. Our own oil paint engine runs them. A judge that can see scores the paintings, and GRPO does the rest. The story is on [our blog](https://vizuara.ai/painter/blog/), and slides 77 to 87 of [Lecture 3](https://rl-production-lecture-3.vercel.app/#/77) explain it step by step.

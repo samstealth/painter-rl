@@ -32,6 +32,11 @@ for i in range(60):
     stroke([(x,y),(x+4+5*t,y-1),(x+8+10*t,y)], mix('#e9a878','#17324e',t+rand(-.2,.2)), 0.6+2*t, taper=-0.7)
 ```"""
 FIRST = "Paint this picture: {subject}.\n\n" + STAGES[0]
+ANIMAL = """
+
+The subject is a living animal, so its anatomy decides whether this picture works. In your opening sentences, name the four or five features that make this animal unmistakable: the shape of its ears, muzzle or beak, neck, limbs, tail, and the markings of its coat.
+Then plan it as one connected body. Choose a centre (cx, cy) and a size s, and place every part relative to them: first the body, then neck and head overlapping the body, then legs, wings or fins that start INSIDE the body outline, then ears, eyes and beak that start INSIDE the head outline, then the tail. No part may float. Draw legs and tails as strokes or narrow fills, not as separate ovals. Make the animal fill about half of the canvas.
+In the later stages reuse exactly the same cx, cy, s and positions, and keep snow, grass and other loose marks off the animal's face and outline."""
 SEE = "This is your canvas now.{err}\nThe picture should show: {subject}.\n\nLook at the canvas before you paint. {stage}"
 BLIND = "Your code has been painted.{err}\nThe picture should show: {subject}.\n\nThink about the canvas before you paint. {stage}"
 PILOT = ["a lighthouse on a cliff in a storm", "a red fox sleeping in the snow", "a bowl of lemons beside a blue glass bottle", "a hot air balloon over green hills at sunrise",

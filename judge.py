@@ -1,6 +1,7 @@
 """The judge looks at finished paintings and gives fine-grained scores, read from the probabilities of its answer token.
 
 solo:  "grade this painting A..T" -> the expected grade in [0, 1], per criterion
+anatomy: "does the fox have pointed ears on its head?" -> P(yes) per feature, and "which animal is this?" without saying what was asked
 duel:  "which is better, first or second?" -> P(first), asked in both orders so that position cannot matter
 """
 CRITERIA = {
@@ -13,6 +14,10 @@ SOLO = "You are a strict painting examiner. The request was: \"{subject}\".\n\nC
 DUEL = "You are a strict painting examiner. Two painters answered the same request: \"{subject}\".\n\nCriterion: {crit}\n" + RULE + "\n\nWhich painting is better on this one criterion, the first or the second? Reply with 1 or 2 only."
 
 
+FEATURE = "You are a strict anatomy examiner. The painting should show this animal: {name}.\n\nDoes the painted animal clearly have {feature}?\n" + RULE + "\n\nAnswer Yes only if it is plainly visible and correctly drawn. If it is missing, detached, misplaced or you have to guess, answer No. Reply with Yes or No only."
+WHAT = "Which animal is painted here? Judge the shape of the animal itself, not the surroundings.\n\n{choices}\n\nReply with the letter only."
+
+
 def _img(b):
     import base64
     return dict(type="image_url", image_url=dict(url="data:image/jpeg;base64," + base64.b64encode(b).decode()))
@@ -20,6 +25,9 @@ def _img(b):
 
 def solo_msgs(subject, jpg, crit): return [dict(role="user", content=[_img(jpg), dict(type="text", text=SOLO.format(subject=subject, crit=CRITERIA[crit]))])]
 def duel_msgs(subject, a, b, crit): return [dict(role="user", content=[dict(type="text", text="First painting:"), _img(a), dict(type="text", text="Second painting:"), _img(b), dict(type="text", text=DUEL.format(subject=subject, crit=CRITERIA[crit]))])]
+
+
+def ask_msgs(jpg, text): return [dict(role="user", content=[_img(jpg), dict(type="text", text=text)])]
 
 
 def _probs(out, allowed):
@@ -49,6 +57,18 @@ class Judge:
                 p, z = _probs(outs[k * len(C) + q], LETTERS); mass.append(z); d[c] = sum(v * (1 - LETTERS.index(l) / 19) for l, v in p.items()) if p else 0.5
             res.append(d)
         return res, sum(mass) / len(mass)
+
+    def anatomy(self, items):
+        """items: [(name, features, choices, index of the right choice, jpg)] -> [{features: [P(yes)], named: P(right animal), anatomy: both together}].
+
+        The grade above reads the request first and then finds what it was told to find. Here every feature is a question of its own, and the last question
+        never says what was asked for, so orange paint with loose ears no longer passes for a fox."""
+        M = [m for name, F, C, _, j in items for m in [ask_msgs(j, FEATURE.format(name=name, feature=f)) for f in F] + [ask_msgs(j, WHAT.format(choices="\n".join(f"{l}. {c}" for l, c in zip(LETTERS, C))))]]
+        outs = iter(self._ask(M)); res = []
+        for name, F, C, right, _ in items:
+            P = [_probs(next(outs), ["Yes", "No"])[0] for _ in F]; f = [p["Yes"] if p else 0.0 for p in P]; w = _probs(next(outs), LETTERS[:len(C)])[0]; w = w[LETTERS[right]] if w else 0.0
+            res.append(dict(features=[round(x, 4) for x in f], named=round(w, 4), anatomy=0.6 * sum(f) / len(f) + 0.4 * w))
+        return res
 
     def duel(self, pairs):
         """pairs: [(subject, a, b)] -> [{criterion: P(a beats b)}], averaged over both orders."""
