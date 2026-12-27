@@ -2,69 +2,7 @@
 
 Total Modal spend: about $65.40. "Second judge" is Gemma 4 31B, never used in training. Ranges are 95%, over scenes. Every variant was trained once, so small differences are noise.
 
-## The paintings
-
-None of these scenes was ever practised. Each picture is one painting per scene, so do not read too much into a single one.
-
-### 27B painter, animals
-
-Rows from the top: before training, step 14, step 28.
-
-Columns: fox, horse, peacock, penguin, crab, hedgehog, whale, hummingbird.
-
-![27b-animals](results/27b-animals-1.jpg)
-
-Columns: giraffe, zebra, frog, squirrel, camel, flamingo, lion, rabbit.
-
-![27b-animals](results/27b-animals-2.jpg)
-
-### 27B painter, other scenes
-
-Rows from the top: before training, step 14, step 28.
-
-Columns: balloon, lemons, sunflower, rowing boat, cottage, snowman, volcano, greenhouse.
-
-![27b-others](results/27b-others-1.jpg)
-
-Columns: coffee, treehouse, pyramids, pagoda, carousel, scarecrow, cabin, boots.
-
-![27b-others](results/27b-others-2.jpg)
-
-### 9B painter, original reward
-
-Rows from the top: before training, step 16.
-
-Columns: fox, horse, peacock, penguin, crab, hedgehog, whale, hummingbird.
-
-![9b-original](results/9b-original-1.jpg)
-
-Columns: giraffe, zebra, frog, squirrel, camel, flamingo, lion, rabbit.
-
-![9b-original](results/9b-original-2.jpg)
-
-### 9B painter, the five rewards at step 16
-
-Rows from the top: `original`, `animals`, `duel`, `grade`, `subject`.
-
-Columns: fox, horse, peacock, penguin, crab, hedgehog, whale, hummingbird.
-
-![9b-rewards](results/9b-rewards-1.jpg)
-
-Columns: giraffe, zebra, frog, squirrel, camel, flamingo, lion, rabbit.
-
-![9b-rewards](results/9b-rewards-2.jpg)
-
-### 9B painter, the combined reward at step 16
-
-Rows from the top: `subject`, `grade`, `mixed`.
-
-Columns: fox, horse, peacock, penguin, crab, hedgehog, whale, hummingbird.
-
-![9b-mixed](results/9b-mixed-1.jpg)
-
-Columns: giraffe, zebra, frog, squirrel, camel, flamingo, lion, rabbit.
-
-![9b-mixed](results/9b-mixed-2.jpg)
+None of the scenes in the pictures below was ever practised. Each picture is one painting per scene, so do not read too much into a single one.
 
 ## Which reward works (9B painter, 16 steps, same scenes in the same order)
 
